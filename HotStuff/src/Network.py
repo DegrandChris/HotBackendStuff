@@ -29,3 +29,10 @@ class Network:
     def broadcast(self, sender, message):
         for receiver in self.replicas:
             self.send(sender, receiver, message)
+
+    def has_messages(self):
+        for replica in self.replicas:
+            if self.replicas[replica].message_queue:
+                return True
+        return False
+

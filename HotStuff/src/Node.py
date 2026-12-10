@@ -79,3 +79,9 @@ class Node:
 
     def __repr__(self):
         return f"Node(id={self.id[:8]}, height={self.get_height()})"
+
+    def __eq__(self, value):
+        if not isinstance(value, Node):
+            return False
+
+        return self.id == value.id and self.parent == value.parent and self.commands == self.commands
