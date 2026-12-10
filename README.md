@@ -1,4 +1,4 @@
-# Hot Backend Stuffing
+# Hot Backend Stuff
 
 This is an modification of HotStuff to include an additional backend server that is also distributed and fault-tolerant.
 It is part of a project in the class _Fault and Intrusion Tolerant Systems_ at the University of Luxembourg.
@@ -6,9 +6,11 @@ It is part of a project in the class _Fault and Intrusion Tolerant Systems_ at t
 ## Algorithm
 
 Assume we have a main server A, and a backend server B, both of which are replicated. A and B have a tolerated fault number $f_A$ and $f_B$ respectively. We have the pattern:
+
 $$
 Client \rightarrow A \rightarrow B \rightarrow A \rightarrow Client
 $$
+
 Steps:
 - Client send request to every replica in A.
 - A does normal HotStuff (3 rounds).
