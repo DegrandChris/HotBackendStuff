@@ -15,6 +15,7 @@ from src.create_genesis import create_genesis
 from src.Network import Network
 from src.Replica import Replica
 from src.Command import Command
+from src.Client import Client
 
 import pytest
 
@@ -56,7 +57,7 @@ def make_test_cluster(n, f):
             crypto=crypto,
             genesis=genesis,
             genesis_qc=genesis_qc,
-            logging=True
+            logging=True#(i==0)
         )
         network.add_replica(replica)
         replicas.append(replica)
@@ -80,8 +81,15 @@ def run_one_round():
     n = 4
     f = 1
 
+
     # Create the network, crypto provider and four replicas.
     replicas, network, genesis_qc = make_test_cluster(n, f)
+
+    dumb_crypto = DumbCryptoProvider()
+    client_id = 10
+    client = Client(client_id, dumb_crypto)
+    network.add_client(client)
+    
 
     leader = replicas[replicas[0].config.get_leader(1)]
 
@@ -96,15 +104,23 @@ def run_one_round():
 
 
     # Send commands to everyone
-    names = ["Alice", "Bob", "Charles", "Domenic"]
+    names = ["Alice", "Bob", "Charlotte", "David"]
     for id in range(len(names)):
         command = Command(
-            client_id=100,
+            client_id=client_id,
             request_id=id,
-            operation=("SET", "name", names[id])
+            operation=("CONCAT", "Hello", " ", names[id])
         )
 
         network.send_client_request_to_all(command)
+
+        command2 = Command(
+            client_id=client_id,
+            request_id=id+8,
+            operation=("REVERSE", names[id])
+        )
+        network.send_client_request_to_all(command2)
+        
 
     # Process all messages until the network is idle.
     process_all_messages(network, replicas)

@@ -7,11 +7,15 @@ class Network:
 
     def __init__(self, fail_rate=0):
         self.replicas = {}
+        self.clients = {}
         self.fail_rate = fail_rate
 
 
     def add_replica(self, replica):
         self.replicas[replica.id] = replica
+
+    def add_client(self, client):
+        self.clients[client.id] = client
 
 
     def send(self, sender, receiver, message):
@@ -39,4 +43,7 @@ class Network:
     def send_client_request_to_all(self, command):
         for replica in self.replicas:
             self.replicas[replica].handle_client_message(command)
+
+    def send_to_client(self, sender, client_id, result_qc):
+        self.clients[client_id].receive_result(result_qc)
 
