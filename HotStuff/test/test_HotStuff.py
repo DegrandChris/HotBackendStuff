@@ -56,7 +56,7 @@ def make_test_cluster(n, f):
             crypto=crypto,
             genesis=genesis,
             genesis_qc=genesis_qc,
-            logging=(i==0)
+            logging=True
         )
         network.add_replica(replica)
         replicas.append(replica)
@@ -86,7 +86,6 @@ def run_one_round():
     leader = replicas[replicas[0].config.get_leader(1)]
 
     # Send NEW_VIEW messages from all replicas to the view-1 leader.
-    names = ["Alice", "Bob", "Charles", "Domenic"]
     for id, replica in enumerate(replicas):
         message = make_new_view_message(
             replica,
@@ -95,14 +94,17 @@ def run_one_round():
         )
         network.send(replica.id, leader.id, message)
 
+
+    # Send commands to everyone
+    names = ["Alice", "Bob", "Charles", "Domenic"]
+    for id in range(len(names)):
         command = Command(
             client_id=100,
             request_id=id,
             operation=("SET", "name", names[id])
         )
 
-
-        replica.handle_client_message(command)
+        network.send_client_request_to_all(command)
 
     # Process all messages until the network is idle.
     process_all_messages(network, replicas)

@@ -18,6 +18,9 @@ class Command:
     def __eq__(self, value):
         return (isinstance(value, Command) 
             and self.client_id == value.client_id 
-            and self.request_id == value.self.request_id
-            and self.operation == self.self.operation
+            and self.request_id == value.request_id
+            and self.operation == self.operation
         )
+
+    def get_request_key(self):
+        return (self.client_id, self.request_id)

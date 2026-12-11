@@ -286,8 +286,23 @@ class Replica:
 
         self.currentHighQC = highQC
 
-        # Create a proposal extending the highest QC's node.
-        command = self.get_next_command()
+        # Get next command that hasn't been executed yet.
+        command = None
+
+        while self.pendingCommands:
+            candidate = self.get_next_command()
+
+            request_key = candidate.get_request_key()
+
+            if request_key in self.executedRequests:
+                self.log(f"Command already executed: {candidate}")
+                continue
+
+            command = candidate
+            break
+
+
+        self.log(f"Preparing command {command}")
 
         # Do nothing if no command is available
         # Once a Client request arrives, handle_client_message()
@@ -825,10 +840,7 @@ class Replica:
 
     def execute_command(self, command):
 
-        request_key = (
-            command.client_id,
-            command.request_id
-        )
+        request_key = command.get_request_key()
 
         # Prevent executing the same client request twice.
         if request_key in self.executedRequests:

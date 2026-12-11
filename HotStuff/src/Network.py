@@ -36,3 +36,7 @@ class Network:
                 return True
         return False
 
+    def send_client_request_to_all(self, command):
+        for replica in self.replicas:
+            self.replicas[replica].handle_client_message(command)
+
