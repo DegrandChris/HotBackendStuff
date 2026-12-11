@@ -14,3 +14,10 @@ class Command:
             f"request={self.request_id}, "
             f"operation={self.operation})"
         )
+
+    def __eq__(self, value):
+        return (isinstance(value, Command) 
+            and self.client_id == value.client_id 
+            and self.request_id == value.self.request_id
+            and self.operation == self.self.operation
+        )

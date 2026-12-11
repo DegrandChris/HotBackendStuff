@@ -50,7 +50,7 @@ class HotStuffUtils:
             raise ValueError("Parent is not in the local block tree")
 
         new_node = Node(
-            commands=[cmd],
+            command=cmd,
             parent=parent
         )
 

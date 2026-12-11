@@ -43,3 +43,24 @@ class BlockTree:
     def get_genesis(self):
 
         return self.genesis
+
+    def add_subtree(self, node):
+        """
+        Add a node and any missing ancestors, starting from
+        the oldest ancestor that is not already in the tree.
+
+        Assumes the supplied node contains its parent references.
+        """
+        if node is None:
+            return
+
+        missing_nodes = []
+        current = node
+
+        while current is not None and not self.contains(current):
+            missing_nodes.append(current)
+            current = current.parent
+
+        # Add from oldest ancestor to newest descendant.
+        for current in reversed(missing_nodes):
+            self.add_node(current)

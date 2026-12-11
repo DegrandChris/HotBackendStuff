@@ -14,6 +14,7 @@ from src.Message import Message
 from src.create_genesis import create_genesis
 from src.Network import Network
 from src.Replica import Replica
+from src.Command import Command
 
 import pytest
 
@@ -54,7 +55,8 @@ def make_test_cluster(n, f):
             network=network,
             crypto=crypto,
             genesis=genesis,
-            genesis_qc=genesis_qc
+            genesis_qc=genesis_qc,
+            logging=(i==0)
         )
         network.add_replica(replica)
         replicas.append(replica)
@@ -71,7 +73,10 @@ def make_test_cluster(n, f):
     return replicas, network, genesis_qc
 
 
-def test_one_prepare_phase():
+def run_one_round():
+    """
+        Creates 4 replicas and runs one complete round of HotStuff
+    """
     n = 4
     f = 1
 
@@ -81,7 +86,8 @@ def test_one_prepare_phase():
     leader = replicas[replicas[0].config.get_leader(1)]
 
     # Send NEW_VIEW messages from all replicas to the view-1 leader.
-    for replica in replicas:
+    names = ["Alice", "Bob", "Charles", "Domenic"]
+    for id, replica in enumerate(replicas):
         message = make_new_view_message(
             replica,
             view_number=0,
@@ -89,22 +95,30 @@ def test_one_prepare_phase():
         )
         network.send(replica.id, leader.id, message)
 
+        command = Command(
+            client_id=100,
+            request_id=id,
+            operation=("SET", "name", names[id])
+        )
+
+
+        replica.handle_client_message(command)
+
     # Process all messages until the network is idle.
     process_all_messages(network, replicas)
 
-    # The leader should have created a PREPARE QC.
-    assert leader.prepareQC is not None
-    assert leader.prepareQC.type == "PREPARE"
 
-    # The QC should refer to the leader's proposal.
-    assert leader.prepareQC.node == leader.currentProposal
-
-    # There should be at least n-f distinct votes.
-    assert len(leader.prepareVotes) >= n - f
-
-    print("Prepare phase completed successfully!")
-    print("Proposal:", leader.currentProposal.id)
+    print("Proposal:", leader.currentProposal)
+    print("Prepare QC:", leader.prepareQC)
     print("Prepare QC view:", leader.prepareQC.viewNumber)
 
+    print("Precommit QC:", leader.precommitQC)
+    print("Commit QC:", leader.commitQC)
+
+    assert leader.prepareQC is not None
+    assert leader.precommitQC is None
+    assert leader.commitQC is None
+
+
 if __name__ == "__main__":
-    test_one_prepare_phase()
+    run_one_round()

@@ -8,7 +8,7 @@ from .QC import QC
 def create_genesis():
 
     genesis = Node(
-        commands=[],
+        command=None,
         parent=None,
         node_id="GENESIS"
     )
