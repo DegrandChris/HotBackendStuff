@@ -102,7 +102,7 @@ def run_one_round():
         )
         network.send(replica.id, leader.id, message)
 
-
+    """
     # Send commands to everyone
     names = ["Alice", "Bob", "Charlotte", "David"]
     for id in range(len(names)):
@@ -120,7 +120,28 @@ def run_one_round():
             operation=("REVERSE", names[id])
         )
         network.send_client_request_to_all(command2)
-        
+     """
+
+    command1 = Command(
+        client_id=client_id,
+        request_id=1,
+        operation=("ADD", 2)
+    )  
+    network.send_client_request_to_all(command1)
+
+    command2 = Command(
+        client_id=client_id,
+        request_id=2,
+        operation=("MULT", 3)
+    )  
+    network.send_client_request_to_all(command2)
+
+    command3 = Command(
+        client_id=client_id,
+        request_id=3,
+        operation=("ADD", 4)
+    )  
+    network.send_client_request_to_all(command3)
 
     # Process all messages until the network is idle.
     process_all_messages(network, replicas)
