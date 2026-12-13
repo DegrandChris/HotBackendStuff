@@ -84,7 +84,7 @@ class Replica:
 
         # Client commands waiting to be proposed.
         self.pendingCommands = []
-        self.balance = 10 # Used for the commands that use numbers
+        self.balance = 0 # Used for the commands that use numbers
 
         # Current proposal and highest QC known to this replica.
         self.currentProposal = None
@@ -1061,6 +1061,11 @@ class Replica:
         elif operation[0] == "REVERSE":
             if len(operation) >= 2:
                 result = operation[1][::-1]
+
+        elif operation[0] == "SET":
+            if len(operation) >= 2 and isinstance(operation[1], int):
+                self.balance = operation[1]
+                result = self.balance
 
         elif operation[0] == "ADD":
             if len(operation) >= 2 and isinstance(operation[1], int):

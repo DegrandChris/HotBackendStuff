@@ -57,7 +57,7 @@ def make_test_cluster(n, f):
             crypto=crypto,
             genesis=genesis,
             genesis_qc=genesis_qc,
-            logging=True#(i==0)
+            logging=(i==i)
         )
         network.add_replica(replica)
         replicas.append(replica)
@@ -121,6 +121,16 @@ def run_one_round():
         )
         network.send_client_request_to_all(command2)
      """
+
+    # Test: Set balance to 10, add 2, multiply by 3, add 4
+    # Checks if all requests are executed in correct order
+
+    command0 = Command(
+        client_id=client_id,
+        request_id=0,
+        operation=("SET", 10)
+    )  
+    network.send_client_request_to_all(command0)
 
     command1 = Command(
         client_id=client_id,
