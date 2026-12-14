@@ -8,6 +8,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 
 from src.Config import Config
+from src.Command import Command
 from src.Node import Node
 from src.QC import QC
 from src.BlockTree import BlockTree
@@ -40,7 +41,7 @@ class FakeReplica:
         self.config = FakeConfig()
 
         self.genesis = Node(
-            commands=[],
+            command=None,
             parent=None,
             node_id="GENESIS"
         )
@@ -79,9 +80,20 @@ def genesis(replica):
     return replica.genesis
 
 
+def make_command(request_id, operation):
+    return Command(
+        client_id=0,
+        request_id=request_id,
+        operation=operation
+    )
+
+
 def make_child(replica, parent, node_id):
     node = Node(
-        commands=[f"command-{node_id}"],
+        command=make_command(
+            request_id=hash(node_id) & 0xFFFF,
+            operation=("CONCAT", node_id)
+        ),
         parent=parent,
         node_id=node_id
     )
@@ -142,8 +154,8 @@ def test_sibling_does_not_extend_other_sibling(replica, genesis):
 
 
 def test_node_does_not_extend_unrelated_node(replica):
-    root_a = Node([], None, "ROOT_A")
-    root_b = Node([], None, "ROOT_B")
+    root_a = Node(command=None, parent=None, node_id="ROOT_A")
+    root_b = Node(command=None, parent=None, node_id="ROOT_B")
 
     assert not root_a.extends(root_b)
 
@@ -164,8 +176,12 @@ def test_block_tree_adds_and_retrieves_node(replica, genesis):
 
 
 def test_block_tree_rejects_node_with_unknown_parent(replica):
-    unknown_parent = Node([], None, "UNKNOWN")
-    child = Node(["command"], unknown_parent, "CHILD")
+    unknown_parent = Node(command=None, parent=None, node_id="UNKNOWN")
+    child = Node(
+        command=make_command(1, ("CONCAT", "child")),
+        parent=unknown_parent,
+        node_id="CHILD"
+    )
 
     with pytest.raises(ValueError):
         replica.tree.add_node(child)
@@ -308,16 +324,19 @@ def test_matching_qc_handles_none(utils):
 # ---------------------------------------------------------
 
 def test_create_leaf_creates_child(utils, replica, genesis):
-    child = utils.createLeaf(genesis, "hello")
+    command = make_command(1, ("CONCAT", "hello"))
+    child = utils.createLeaf(genesis, command)
 
     assert child.parent is genesis
-    assert child.commands == ["hello"]
+    assert child.command == command
     assert replica.tree.contains(child)
 
 
 def test_create_leaf_preserves_parent(utils, replica, genesis):
-    child = utils.createLeaf(genesis, "first")
-    grandchild = utils.createLeaf(child, "second")
+    first = make_command(1, ("CONCAT", "first"))
+    second = make_command(2, ("CONCAT", "second"))
+    child = utils.createLeaf(genesis, first)
+    grandchild = utils.createLeaf(child, second)
 
     assert grandchild.parent is child
     assert grandchild.extends(genesis)
